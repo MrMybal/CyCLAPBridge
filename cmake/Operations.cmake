@@ -43,6 +43,7 @@ function(cybridge_add_operations)
     "${_studio_sdk_source}/third_party/nlohmann/LICENSE.MIT|studio/nlohmann-json.txt"
     "${_studio_sdk_source}/third_party/httplib/LICENSE|studio/cpp-httplib.txt"
     "${_studio_sdk_source}/third_party/picosha2/LICENSE|studio/PicoSHA2.txt"
+    "${_studio_sdk_source}/third_party/curl/COPYING|studio/curl.txt"
   )
   set(_cybridge_sdk_notices "${_cybridge_sdk_notices}" PARENT_SCOPE)
   add_library(cybridge_studio_tools STATIC apps/StudioTools.cpp apps/StudioModel.cpp)

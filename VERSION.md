@@ -2,7 +2,13 @@
 
 [README](README.md) · [Français](VERSION.fr.md)
 
-**Library, Studio and CLI: 0.2.2 · IN DEVELOPMENT**
+**Library, Studio and CLI: 0.2.3 · IN DEVELOPMENT**
+
+## Changes in 0.2.3
+
+- Windows x64 setup and managed updates through CyInstaller 0.1.1. The setup recovers incomplete installations and repairs the installed copy when rerun in silent mode. Studio confirms healthy startup after an update and offers recovery when the engine detects repeated failed launches.
+- CyMCPSDK 0.7.5 publishes discovery metadata for CyMCPHub, including installs with a protected MCP profile.
+- The offline manual uses CyDoc 0.2.0. It adds a first-wrapper walkthrough, symptom-based troubleshooting and a graph of the hosting lifecycle.
 
 ## Changes in 0.2.2
 

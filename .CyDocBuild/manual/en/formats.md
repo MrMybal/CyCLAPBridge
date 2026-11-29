@@ -2,10 +2,11 @@
 id: formats
 title: Formats and limitations
 description: Understand which input/output directions and native editors are represented.
-section: Manual
-parent: overview
+section: Format reference
 order: 30
 revision: 3
+previous:
+next:
 ---
 
 ## Conversion matrix {#matrix}

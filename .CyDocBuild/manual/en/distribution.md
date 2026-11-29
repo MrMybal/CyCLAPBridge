@@ -2,10 +2,12 @@
 id: distribution
 title: Distribute a wrapper or library
 description: Keep payloads, required resources and component notices together.
-section: Manual
+section: User guide
 parent: overview
 order: 60
-revision: 1
+revision: 2
+previous: studio#build
+next: troubleshooting#loading
 ---
 
 ## Keep the complete result {#files}
@@ -13,6 +15,8 @@ revision: 1
 Keep the wrapper with its `CyCLAPBridge-payload`, resources and `CyCLAPBridge-licenses`. Some bundle formats place these inside the bundle. Moving only the outer DLL/plugin can break loading. External banks, runtimes and publisher permissions remain applicable. CyCLAPBridge does not automatically install plugins.
 
 The installed static library includes notices in `share/CyCLAPBridge/licenses`, even with the source backend disabled. Distribute those notices with binaries incorporating the library. Keep the complete `Documentation` export when shipping the manual.
+
+If your DAW finds the result but cannot load it, check its scan log and follow the [loading checks](doc:troubleshooting#loading).
 
 ## Licenses {#licenses}
 

@@ -6,6 +6,8 @@ section: Developer reference
 parent: library
 order: 50
 revision: 1
+previous: library#lifecycle
+next:
 ---
 
 ## Native parent ownership {#parent}

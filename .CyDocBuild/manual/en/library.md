@@ -4,7 +4,9 @@ title: Integrate the library
 description: Link the static C++20 package and own the hosting lifecycle in a DAW.
 section: Developer reference
 order: 40
-revision: 1
+revision: 2
+previous:
+next: editors#parent
 ---
 
 ## Link the installed package {#link}
@@ -23,6 +25,124 @@ Construct `HostedPlugin(Format, absolutePath, optionalPluginId)` on the creator/
 Call `prepare(sampleRate, maximumFrames, maximumEvents)` on the control thread. One serialized audio owner calls `start()`, repeated `process(ProcessBlock&)`, then `stop()`. After audio stops, control code can call `release()`, change configuration or destroy the instance. Do not overlap processing with lifecycle or state operations.
 
 `ProcessBlock` contains frame count, bus spans, input events and caller-owned output-event capacity. Check `ProcessStatus`, `outputEventCount` and `outputEventsDropped`. Its pointers/spans must remain valid for the call and local to the hosting process. Prepared adapter processing uses bounded storage; arbitrary foreign DLL/script code does not inherit this real-time guarantee.
+
+The [hosting process](doc:overview#process) is owned by the DAW. Explore the sequence below to see what runs on each thread. Each node links to the corresponding section. The graph’s text view lists the same steps and links.
+
+```graph
+{
+  "id": "host-lifecycle",
+  "title": "Hosted instance lifecycle",
+  "controls": "minimal",
+  "nodes": [
+    {
+      "id": "creator",
+      "title": "Creator / UI thread",
+      "description": "Create HostedPlugin and read its buses and parameters. Service plugin requests with pumpMainThread().",
+      "x": 0,
+      "y": 0,
+      "outputs": [
+        {
+          "id": "info",
+          "label": "Configuration",
+          "type": "exec"
+        }
+      ],
+      "link": "doc:library#state"
+    },
+    {
+      "id": "prepare",
+      "title": "Prepare",
+      "description": "Allocate the DAW buffers, then call prepare() on the control thread.",
+      "x": 330,
+      "y": 0,
+      "inputs": [
+        {
+          "id": "info",
+          "label": "Configuration",
+          "type": "exec"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "ready",
+          "label": "Prepared instance",
+          "type": "exec"
+        }
+      ],
+      "link": "doc:library#lifecycle"
+    },
+    {
+      "id": "audio",
+      "title": "Audio thread",
+      "description": "Use one serialized audio owner for start(), process() calls and stop(). Keep buffers valid during each call.",
+      "x": 330,
+      "y": 235,
+      "inputs": [
+        {
+          "id": "ready",
+          "label": "Prepared instance",
+          "type": "exec"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "stop",
+          "label": "Audio stopped",
+          "type": "exec"
+        }
+      ],
+      "link": "doc:library#lifecycle"
+    },
+    {
+      "id": "stopped",
+      "title": "Stopped control",
+      "description": "With audio stopped, save or restore state, reconfigure, release or destroy the instance.",
+      "x": 660,
+      "y": 235,
+      "inputs": [
+        {
+          "id": "stop",
+          "label": "Audio stopped",
+          "type": "exec"
+        }
+      ],
+      "link": "doc:library#state"
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "creator",
+        "info"
+      ],
+      "to": [
+        "prepare",
+        "info"
+      ]
+    },
+    {
+      "from": [
+        "prepare",
+        "ready"
+      ],
+      "to": [
+        "audio",
+        "ready"
+      ]
+    },
+    {
+      "from": [
+        "audio",
+        "stop"
+      ],
+      "to": [
+        "stopped",
+        "stop"
+      ]
+    }
+  ]
+}
+```
 
 ## Requests and state {#state}
 

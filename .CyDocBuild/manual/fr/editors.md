@@ -6,6 +6,8 @@ section: Référence développeur
 parent: library
 order: 50
 sourceRevision: 1
+previous: library#lifecycle
+next:
 ---
 
 ## Propriété du parent natif {#parent}

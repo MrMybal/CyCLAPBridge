@@ -1,0 +1,80 @@
+{
+  "$schema": "https://raw.githubusercontent.com/MrMybal/CyInstaller/main/schema/cyinstaller.schema.json",
+  "schema_version": 1,
+  "app": {
+    "id": "org.cybridge.studio",
+    "name": "CyCLAPBridge Studio",
+    "publisher": "CyberAlien",
+    "file_name": "CyCLAPBridgeStudio",
+    "description": {
+      "en": "Audio plugin format conversion and interoperability.",
+      "fr": "Conversion et interopérabilité des formats de plugins audio."
+    },
+    "license": "LICENSE"
+  },
+  "source": {
+    "github": "MrMybal/CyCLAPBridge"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyCLAPBridgeStudio.exe"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user"
+    ],
+    "default_scope": "user",
+    "default_dir": {
+      "user": "{programs}/CyCLAPBridge Studio"
+    },
+    "allow_custom_dir": true
+  },
+  "paths": {
+    "config": "{localappdata}/CyCLAPBridge/Studio.ini",
+    "data": "{localappdata}/CyCLAPBridge/ChatHistory",
+    "cache": "{localappdata}/CyCLAPBridge/Work",
+    "logs": "{localappdata}/CyCLAPBridge/InstallerLogs",
+    "extra": [
+      {
+        "path": "{localappdata}/CyCLAPBridge/CLIBackend",
+        "category": "data"
+      }
+    ]
+  },
+  "files": {
+    "mutable": []
+  },
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "{app.name}",
+        "target": "{install_dir}/CyCLAPBridgeStudio.exe"
+      },
+      {
+        "location": "desktop",
+        "name": "{app.name}",
+        "target": "{install_dir}/CyCLAPBridgeStudio.exe",
+        "option": "desktop_shortcut"
+      }
+    ]
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "default_channel": "beta",
+    "check_interval_hours": 24,
+    "auto_download": false,
+    "confirm_startup": true,
+    "confirm_attempts": 3
+  },
+  "signing": {
+    "publisher_key": "ed25519:J4U/F7k2qA/6d4sVvTg3Y5Q1pE0E9mvDseCnVGPoZoU="
+  }
+}

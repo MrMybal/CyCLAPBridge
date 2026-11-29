@@ -12,7 +12,9 @@ npm run check
 
 Both CyDoc commands generate the export. Edit `manual/en` first and update the complete `manual/fr` translation with matching IDs, explicit anchors and revision numbers. `notices.mjs` copies notices after generation; do not edit generated bundles or manifests. Open `../Documentation/Documentation.html` directly to inspect navigation, search and both languages.
 
-`vendor/cydoc-0.1.0.tgz` is packed from the local CyDoc 0.1.0 checkout at revision `93f64486d61dae27a94ae1e5a05a20f6edd99914`, using `npm pack --ignore-scripts`. Archive SHA-256: `1095ac2afb5f958c22e56cc187e4a60fb4d5fed79a6c0d2b639bc8b9b5586193`. This MIT package is separate generation tooling, not an audio runtime or an unrelated npm package. The lockfile pins its dependencies; the optional Three.js peer is unused.
+`vendor/cydoc-0.2.0.tgz` was built from CyDoc commit `9837f815cdaa67e3206f68e15d04f4700f040dbf` and archived with `npm pack --ignore-scripts` after `npm run build`. Its SHA-256 is `51ed2a5df1290a50ac8ec21db454637ebdea8c2225cb90376d19431580431628`. This MIT package is separate generation tooling, not an audio runtime or an unrelated npm package. The lockfile pins its dependencies; the optional Three.js peer is unused.
+
+The manual uses the image and graph readers. Static diagrams compile into SVG. Preserve page and anchor IDs used by Studio’s F1 help and by links between pages. Keep the traversal fields `previous` and `next` aligned across the two languages.
 
 Keep working notes in ignored `internal/`, outside the human pages. Do not add audit logs, verification histories or agent instructions to the manual. Application compilation is documented in the root README.
 

@@ -1,32 +1,80 @@
 ---
 id: overview
 title: CyCLAPBridge
-description: Choose between creating a wrapper and integrating plugin hosting.
-section: Manual
+description: Choose a conversion workflow, or embed plugin hosting in a DAW.
+section: User guide
 order: 0
-revision: 3
+previous:
+next: quickstart#prepare
+revision: 4
 ---
 
 ## Start here {#getting-started}
 
-CyCLAPBridge 0.2.2 is in development. It combines a static C++20 hosting library, a conversion CLI and a CyUI desktop Studio. The audio library is independent of other Cy projects and UI toolkits; the optional Studio uses CyUI.
+CyCLAPBridge lets you use an existing audio effect in another plugin format or integrate plugin hosting into a DAW. This manual covers the 0.2.3 sources.
 
-For a plugin or script you want to use in another format, follow [Create a wrapper](doc:studio). For a DAW implementation, start with [Integrate the library](doc:library). The [format matrix](doc:formats) explains the supported directions and their boundaries.
+| I want to… | Start with |
+| --- | --- |
+| Convert an effect with the desktop app | [Build a first wrapper](doc:quickstart#prepare), then [Studio conversion options](doc:studio#input). |
+| Inspect or convert from a terminal | [Command line](doc:cli#inspect). |
+| Check whether a format or platform is supported | [Format matrix](doc:formats#matrix). |
+| Load plugins from my C++20 DAW | [Integrate the static library](doc:library#link). |
+| Find out why a result did not work | [Troubleshooting](doc:troubleshooting). |
 
 ## Open the tools {#tools}
 
-Extract the Studio application package and run `CyCLAPBridgeStudio.exe` directly at its root on Windows. Keep `Resources` next to it. Studio defaults to English and includes French, themes and a shared file browser. F1 opens this manual. Plugin conversion needs CMake 3.27+ and a native C++20 toolchain; the application itself is already compiled.
+On Windows, a managed installation starts with the offline CyInstaller setup. For a portable copy, extract the whole package and launch `CyCLAPBridgeStudio.exe` from its root. Leave the `Resources` folder beside the executable. Studio includes the CLI when it was built with the application.
 
-The manual opens directly from `Documentation.html`; keep its `DocData` directory beside it. Search from the header or with Ctrl+K. The navigation tree groups tasks and reference pages. No Node.js runtime or web server is required for reading.
+Press **F1** for contextual help. To read separately, open `Documentation.html` with its `DocData` folder beside it. Use the search field or Ctrl+K to jump to a matching heading. The language selector switches this manual between English and French.
 
 ## Understand the wrapper {#wrapper}
 
-A wrapper adapts an API around an existing plugin binary or JSFX source. It keeps the original payload and its resources; it does not translate machine code or alter the payload's license. Keep the generated artifacts and notices together. See [Distribution](doc:distribution).
+Choose an input and a target format. The built wrapper presents the target API to the DAW and uses the original plugin or JSFX script to process audio. The original payload, resources and notices accompany the result. See [what to keep and distribute](doc:distribution#files).
+
+```diagram
+{
+  "type": "flow",
+  "title": "From source file to plugin",
+  "description": "Studio or the CLI builds the wrapper. The DAW loads the result with its accompanying files.",
+  "nodes": [
+    {
+      "id": "source",
+      "label": "Plugin or script",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "conversion",
+      "label": "Studio or CLI",
+      "x": 260,
+      "y": 0
+    },
+    {
+      "id": "output",
+      "label": "Wrapper and payload",
+      "x": 520,
+      "y": 0
+    }
+  ],
+  "edges": [
+    {
+      "from": "source",
+      "to": "conversion"
+    },
+    {
+      "from": "conversion",
+      "to": "output"
+    }
+  ]
+}
+```
 
 ## Hosting process {#process}
 
-The DAW chooses the process, creates and supervises workers, transports audio/events through IPC, recovers after crashes and provides any security sandbox. CyCLAPBridge runs inside the chosen process; it does not create this isolation. Its C++ instances, handles and audio spans stay local to that process. Foreign plugins and scripts keep their own real-time behavior.
+The DAW chooses where CyCLAPBridge runs. When the DAW hosts a plugin in a worker, the DAW owns worker lifecycle, IPC, crash recovery and sandboxing. Plugin handles, audio spans and C++ objects belong to the process that created them. Foreign plugins and scripts retain their own real-time behavior. See [thread and lifecycle responsibilities](doc:library#lifecycle).
 
 ## Platform applications {#platforms}
 
-On Windows, run `CyCLAPBridgeStudio.exe`; on Linux, `CyCLAPBridgeStudio`. The prepared macOS application package contains `CyCLAPBridgeStudio.app`. Native Linux/macOS builds still require validation. Keep the complete application folder. The Mac app stores its manual and conversion components in `Contents/Resources/CyCLAPBridge`. The application package includes the CLI when built. The developer SDK is distributed separately.
+Windows x64 is the validated Studio target. Linux builds use `CyCLAPBridgeStudio` and the prepared macOS build uses `CyCLAPBridgeStudio.app`. Native Linux and macOS validation is pending. On macOS, the app bundle keeps the manual and conversion components in `Contents/Resources/CyCLAPBridge`. The static library and headers are available through the separate developer installation.
+
+Running the app requires a desktop OpenGL context. Building a wrapper also needs CMake 3.27+ and a native C++20 toolchain. Start with the [Windows prerequisites and example](doc:quickstart#prepare).

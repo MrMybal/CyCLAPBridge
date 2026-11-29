@@ -18,6 +18,7 @@
 #include <iostream>
 #include <thread>
 #ifdef _WIN32
+#include "windows/StudioUpdater.h"
 #include <windows.h>
 #include <shellapi.h>
 #endif
@@ -48,6 +49,14 @@ void translations() {
         {"Keep the wrapper, payload, resources and notices together.","Conservez ensemble le wrapper, le payload, les ressources et les notices."},
         {"Apple conversion requires macOS; AUv3 also requires Xcode. Apple validation is deferred.","La conversion Apple demande macOS ; AUv3 demande aussi Xcode. La validation Apple est reportée."},
         {"Choose a file or folder","Choisir un fichier ou dossier"},{"Location","Emplacement"},
+        {"Updates","Mises à jour"},
+        {"Starting Studio…","Démarrage de Studio…"},
+        {"Update available","Mise à jour disponible"},
+        {"Installed update, previous version","Mise à jour installée, version précédente"},
+        {"CyInstaller could not check or prepare updates.","CyInstaller n’a pas pu vérifier ou préparer les mises à jour."},
+        {"Install Studio with the Windows setup to enable managed updates.","Installez Studio avec le setup Windows pour activer les mises à jour."},
+        {"Repair or reinstall Studio with the Windows setup.","Réparez ou réinstallez Studio avec le setup Windows."},
+        {"Could not open CyInstaller.","Impossible d’ouvrir CyInstaller."},
         {"Help (F1)","Aide (F1)"},{"Cannot open the local manual.","Impossible d’ouvrir le manuel local."},
         {"Cannot open the result folder.","Impossible d’ouvrir le dossier du résultat."},
         {"Build in progress. Wait before closing.","Compilation en cours. Attendez avant de fermer."},
@@ -155,6 +164,41 @@ struct Studio {
     StudioTools tools{model};
     StudioChat chat{tools,[this]{picker.begin(Picker::Field::attachment,{},false);}};
     bool chatVisible=false;
+#ifdef _WIN32
+    std::unique_ptr<StudioUpdater> updater;
+    bool openUpdatesAtStartup = false;
+
+    void openUpdates() {
+        using Installation = StudioUpdater::Installation;
+        const char* error = nullptr;
+        switch (updater->installation()) {
+        case Installation::portable: error = "Install Studio with the Windows setup to enable managed updates."; break;
+        case Installation::incomplete: error = "Repair or reinstall Studio with the Windows setup."; break;
+        case Installation::managed:
+            if (!updater->showUpdateWindow(cyui::locale())) error = "Could not open CyInstaller.";
+            break;
+        }
+        if (error) cyui::notify(cyui::tr(error).c_str(), cyui::Tone::warning);
+    }
+
+    bool pollUpdates() {
+        if (!updater) return false;
+        if (const auto event = updater->poll(cyui::locale())) {
+            using Kind = StudioUpdater::Event::Kind;
+            if (event->kind == Kind::quit_for_rollback) return true;
+            if (event->kind == Kind::available)
+                cyui::notify((cyui::tr("Update available") + " " + event->text).c_str(), cyui::Tone::info);
+            else
+                cyui::notify((cyui::tr("CyInstaller could not check or prepare updates.") +
+                              " " + event->text).c_str(), cyui::Tone::error);
+        }
+        if (openUpdatesAtStartup && !updater->busy()) {
+            openUpdatesAtStartup = false;
+            openUpdates();
+        }
+        return false;
+    }
+#endif
     int source=0,target=0;
     std::string input,output,name,resources,pluginId;
     std::string backend=pathText(cybridge::app::backendRoot());
@@ -250,7 +294,14 @@ struct Studio {
         ImGui::Begin("CyCLAPBridge Studio",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings);
         cyui::heading("CyCLAPBridge Studio",1);
         cyui::textDim("%s",cyui::tr("Plugin wrappers and format conversion").c_str());
-        cyui::badge("0.2.2",cyui::Tone::neutral);ImGui::SameLine();
+        cyui::badge(CYBRIDGE_APP_VERSION,cyui::Tone::neutral);ImGui::SameLine();
+#ifdef _WIN32
+        if (updater && updater->initializing()) {
+            text("Starting Studio…");
+            ImGui::End();
+            return;
+        }
+#endif
         ImGui::SetNextItemWidth(cyui::dp(150));
         if(ImGui::BeginCombo(label("Language").c_str(),cyui::locale()=="fr"?"Français":"English")) {
             for(auto entry:std::array<std::pair<const char*,const char*>,2>{{{"en","English"},{"fr","Français"}}})
@@ -265,6 +316,14 @@ struct Studio {
         ImGui::SameLine();if(cyui::button(label("Help (F1)").c_str())||ImGui::IsKeyPressed(ImGuiKey_F1))help();
         ImGui::SameLine();
         if(cyui::button(label(chatVisible?"Conversion":"Chat").c_str()))chatVisible=!chatVisible;
+#ifdef _WIN32
+        if (updater && updater->installation() != StudioUpdater::Installation::portable) {
+            ImGui::SameLine();
+            ImGui::BeginDisabled(updater->busy() || model.busy() || tools.running());
+            if (cyui::button(label("Updates").c_str())) openUpdates();
+            ImGui::EndDisabled();
+        }
+#endif
         cyui::space(10);
         drawRequest();
         if(chatVisible)chat.draw();else drawConversion();
@@ -454,6 +513,10 @@ int run(const std::vector<std::string>& args) {
     }
     bool smoke=false,renderTest=false,chatView=false;std::string theme,locale;fs::path image;
     bool liveTest=false;
+#ifdef _WIN32
+    bool openUpdates = false;
+    std::string updatedFrom;
+#endif
 #ifdef CYBRIDGE_STUDIO_LIVE_TEST
     liveTest=(args.size()==6||args.size()==7)&&args[0]=="--mcp-live-test";
 #endif
@@ -461,6 +524,10 @@ int run(const std::vector<std::string>& args) {
         if(args[i]=="--smoke-test")smoke=true;
         else if(args[i]=="--render-test")renderTest=true;
         else if(args[i]=="--chat")chatView=true;
+#ifdef _WIN32
+        else if (args[i] == "--check-updates") openUpdates = true;
+        else if (args[i] == "--cy-updated-from" && i + 1 < args.size()) updatedFrom = args[++i];
+#endif
         else if((args[i]=="--capture"||args[i]=="--theme"||args[i]=="--locale")&&i+1<args.size()) {
             auto key=args[i++];if(key=="--capture")image=pathFromText(args[i]);else if(key=="--theme")theme=args[i];else locale=args[i];
         }else throw std::runtime_error("Unknown or incomplete Studio option: "+args[i]);
@@ -519,8 +586,21 @@ int run(const std::vector<std::string>& args) {
         workOverride=live->workRoot();
     }
 #endif
+#ifdef _WIN32
+    if (!renderTest && !liveTest && image.empty()) {
+        studio.updater = std::make_unique<StudioUpdater>(cybridge::app::executablePath().parent_path());
+        studio.openUpdatesAtStartup = openUpdates;
+        studio.updater->start(!openUpdates);
+        if (!updatedFrom.empty())
+            cyui::notify((cyui::tr("Installed update, previous version") + " " + updatedFrom).c_str(),
+                         cyui::Tone::info);
+    }
+#endif
     int frames=0;bool wrote=image.empty();
     while(!glfwWindowShouldClose(window)) {
+#ifdef _WIN32
+        if (frames > 0 && studio.pollUpdates()) break;
+#endif
         glfwPollEvents();
         float x,y;glfwGetWindowContentScale(window,&x,&y);cyui::applyDpi(x);
         ImGui_ImplOpenGL3_NewFrame();ImGui_ImplGlfw_NewFrame();ImGui::NewFrame();studio.draw(workOverride);ImGui::Render();

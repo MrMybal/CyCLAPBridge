@@ -1,32 +1,80 @@
 ---
 id: overview
 title: CyCLAPBridge
-description: Choisir entre créer un wrapper et intégrer un hôte de plugins.
-section: Manuel
+description: Choisir un parcours de conversion ou intégrer l’hébergement de plugins à un DAW.
+section: Guide utilisateur
 order: 0
-sourceRevision: 3
+previous:
+next: quickstart#prepare
+sourceRevision: 4
 ---
 
 ## Commencer {#getting-started}
 
-CyCLAPBridge 0.2.2 est en développement. Il réunit une bibliothèque statique C++20 d’hébergement, une CLI de conversion et un Studio de bureau CyUI. La bibliothèque audio est indépendante des autres projets Cy et des toolkits graphiques ; le Studio facultatif utilise CyUI.
+CyCLAPBridge permet d’utiliser un effet audio existant dans un autre format de plugin ou d’intégrer l’hébergement de plugins à un DAW. Ce manuel couvre les sources de la version 0.2.3.
 
-Pour utiliser un plugin ou un script dans un autre format, suivre [Créer un wrapper](doc:studio). Pour réaliser un DAW, commencer par [Intégrer la bibliothèque](doc:library). La [matrice des formats](doc:formats) explique les directions prises en charge et leurs limites.
+| Je souhaite… | Par où commencer |
+| --- | --- |
+| Convertir un effet dans l’application de bureau | [Créer un premier wrapper](doc:quickstart#prepare), puis consulter les [options de conversion de Studio](doc:studio#input). |
+| Inspecter ou convertir depuis un terminal | [Ligne de commande](doc:cli#inspect). |
+| Vérifier les formats et plateformes pris en charge | [Matrice des formats](doc:formats#matrix). |
+| Charger des plugins depuis mon DAW en C++20 | [Intégrer la bibliothèque statique](doc:library#link). |
+| Comprendre pourquoi une opération a échoué | [Dépannage](doc:troubleshooting). |
 
 ## Ouvrir les outils {#tools}
 
-Extraire le paquet applicatif Studio et lancer directement `CyCLAPBridgeStudio.exe` à sa racine sous Windows. Conserver `Resources` à côté. Studio propose l’anglais par défaut, le français, des thèmes et un navigateur de fichiers commun. F1 ouvre ce manuel. La conversion des plugins demande CMake 3.27+ et un compilateur C++20 natif ; l’application elle-même est déjà compilée.
+Sous Windows, lancer le setup CyInstaller hors ligne pour une installation gérée. Pour une copie portable, extraire tout le paquet et lancer `CyCLAPBridgeStudio.exe` à sa racine. Conserver le dossier `Resources` à côté de l’exécutable. Le paquet contient la CLI lorsqu’elle est compilée avec l’application.
 
-Le manuel s’ouvre directement depuis `Documentation.html` ; conserver son dossier `DocData` à côté. Rechercher depuis l’en-tête ou avec Ctrl+K. L’arbre de navigation regroupe les tâches et les références. Aucun environnement Node.js ni serveur web n’est nécessaire à la lecture.
+Appuyer sur **F1** pour ouvrir l’aide contextuelle. Pour la consulter séparément, ouvrir `Documentation.html` et garder le dossier `DocData` à côté. Le champ de recherche ou Ctrl+K permet d’accéder directement à une rubrique trouvée. Le sélecteur de langue fait passer le manuel du français à l’anglais et inversement.
 
 ## Comprendre le wrapper {#wrapper}
 
-Un wrapper adapte une API autour d’un binaire de plugin existant ou d’une source JSFX. Il conserve le payload original et ses ressources ; il ne traduit pas le code machine et ne change pas sa licence. Garder les artefacts générés et les notices ensemble. Voir [Distribution](doc:distribution).
+Choisir une entrée et un format cible. Le wrapper compilé présente au DAW l’API du format cible et confie le traitement audio au plugin ou au script JSFX d’origine. Le payload d’origine, les ressources et les notices accompagnent le résultat. Voir [les fichiers à conserver et à distribuer](doc:distribution#files).
+
+```diagram
+{
+  "type": "flow",
+  "title": "Du fichier source au plugin",
+  "description": "Studio ou la CLI compile le wrapper. Le DAW charge le résultat avec son contenu associé.",
+  "nodes": [
+    {
+      "id": "source",
+      "label": "Plugin ou script",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "conversion",
+      "label": "Studio ou CLI",
+      "x": 260,
+      "y": 0
+    },
+    {
+      "id": "output",
+      "label": "Wrapper et payload",
+      "x": 520,
+      "y": 0
+    }
+  ],
+  "edges": [
+    {
+      "from": "source",
+      "to": "conversion"
+    },
+    {
+      "from": "conversion",
+      "to": "output"
+    }
+  ]
+}
+```
 
 ## Processus d’hébergement {#process}
 
-Le DAW choisit le processus, crée et supervise les workers, transporte l’audio et les événements par IPC, récupère après les crashes et fournit l’éventuelle sandbox de sécurité. CyCLAPBridge s’exécute dans ce processus choisi ; il ne crée pas cette isolation. Ses instances C++, handles et spans audio restent locaux à ce processus. Les plugins et scripts étrangers conservent leur comportement temps réel.
+Le DAW choisit où s’exécute CyCLAPBridge. Lorsqu’il héberge un plugin dans un processus de travail, il gère son cycle de vie, l’IPC, la reprise après incident et l’isolation. Les handles des plugins, les vues sur les buffers audio et les objets C++ appartiennent au processus qui les a créés. Les plugins et scripts tiers gardent leur propre comportement temps réel. Voir [le cycle de vie et la répartition du travail entre threads](doc:library#lifecycle).
 
 ## Applications par plateforme {#platforms}
 
-Sous Windows, lancer `CyCLAPBridgeStudio.exe` ; sous Linux, `CyCLAPBridgeStudio`. Le paquet applicatif macOS préparé contient `CyCLAPBridgeStudio.app`. Les compilations natives Linux/macOS restent à valider. Conserver tout le dossier de l’application. L’application Mac stocke son manuel et ses composants de conversion dans `Contents/Resources/CyCLAPBridge`. Le paquet de l’application inclut la CLI quand elle est compilée. Le SDK développeur est distribué séparément.
+Studio est validé sous Windows x64. La compilation Linux produit `CyCLAPBridgeStudio` et la version macOS préparée utilise `CyCLAPBridgeStudio.app`. La validation native sous Linux et macOS reste à faire. Sur macOS, le bundle contient le manuel et les composants de conversion dans `Contents/Resources/CyCLAPBridge`. L’installation développeur fournit séparément la bibliothèque statique et les en-têtes.
+
+L’application demande un contexte OpenGL de bureau. La compilation d’un wrapper demande aussi CMake 3.27+ et un compilateur C++20 natif. Consulter [les prérequis Windows et l’exemple](doc:quickstart#prepare).

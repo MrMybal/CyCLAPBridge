@@ -2,10 +2,12 @@
 id: studio
 title: Create a wrapper
 description: Select a source and deliver a compiled plugin in another format.
-section: Manual
+section: User guide
 parent: overview
 order: 10
-revision: 8
+revision: 9
+previous: quickstart#load
+next: distribution#files
 ---
 
 ```image
@@ -14,12 +16,29 @@ revision: 8
 
 ## Select the input {#input}
 
-1. Open Studio and select the source format on the left and target format on the right.
-2. Use **File** for a plugin file or JSFX source, or **Bundle** for an LV2/VST3/AU directory.
-3. Choose a new output folder and enter a wrapper name. Existing output folders are refused to avoid overwriting data.
-4. Keep the application's `Resources` folder next to its executable; the conversion components are included.
+```steps
+{
+  "items": [
+    {
+      "title": "Choose the formats",
+      "body": "In Studio, select the source format on the left and the target on the right. See the [format matrix](doc:formats#matrix) for platform limits.",
+      "result": "The form is ready for an input in the selected format."
+    },
+    {
+      "title": "Select the plugin or script",
+      "body": "Use **File** for a plugin file or JSFX source, or **Bundle** for a plugin directory.",
+      "result": "Studio displays the selected path under **Input plugin**."
+    },
+    {
+      "title": "Name the result",
+      "body": "Choose a new destination folder and set **Output name**.",
+      "troubleshooting": "If the folder exists, choose [a new destination](doc:troubleshooting#conversion)."
+    }
+  ]
+}
+```
 
-Apple conversion requires macOS, and AUv3 needs Xcode. These targets are unavailable in Windows/Linux Studio. Apple validation remains deferred. Consult [Formats](doc:formats) before selecting a direction.
+Want a known input to try? Follow the [JSFX-to-CLAP walkthrough](doc:quickstart).
 
 ## Include resources {#resources}
 
@@ -33,6 +52,8 @@ For LV2 output, conversion runs a metadata helper that loads the plugin. This he
 
 After success, **Open result** opens the artifacts directory. Keep the wrapper, its `CyCLAPBridge-payload` and `CyCLAPBridge-licenses` together. Nothing is automatically installed in a DAW's plugin folders. Follow the DAW's normal discovery procedure when installing the complete result.
 
+If a build fails, start with the exact error in **Conversion log**. See the [conversion checks](doc:troubleshooting#conversion). After a successful build, use [the loading checks](doc:troubleshooting#loading) if the DAW cannot find the wrapper.
+
 ## Select a plugin inside a module {#selection}
 
 Studio uses the first compatible plugin in a multi-plugin module by default. Enter its CLAP ID, LV2 URI or VST3 class ID in **Plugin ID (optional)** under **Advanced options** to select a particular plugin. The [CLI](doc:cli#selection) provides the equivalent `--plugin-id` option and additional Apple bundle options.
@@ -41,11 +62,40 @@ Studio uses the first compatible plugin in a multi-plugin module by default. Ent
 
 Choose English or French and a theme at the top. Preferences are saved in the operating system’s per-user configuration directory. The shared file browser works on local filesystem roots; full paths can also be pasted into the fields. Advanced options select a plugin ID and let you override CMake, generator, architecture and configuration when needed.
 
+## Updates on Windows {#updates}
+
+Open **Updates** in a managed installation. CyInstaller checks for releases and shows the options to apply or defer a verified update. Let any conversion finish before applying an update. Keep projects and converted plugins in your own folders. If CyInstaller needs repair, run the offline setup obtained from the trusted distribution source.
+
 ## Assistants in Studio {#assistants}
 
-1. Open **Chat** and expand **Providers**. Select **Demo / Markdown (no AI)**, then **Connect / New chat** to try the panel locally.
-2. For an AI conversation, choose **Detect providers** to find installed CLIs, configured API credentials and running local endpoints, or select a provider manually. Select the connection and connect. Studio streams the reply and **Stop** cancels the current reply. A native CLI provider uses the installed, signed-in CLI. An API provider uses the key from the named environment variable, if required. For an installed local model service, use its endpoint. If Studio offers a model list, choose a model and connect again.
-3. For a provider that supports tools, keep **Give this chat access to Studio tools** selected when connecting. Ask for an inspection or conversion and supply the relevant paths. Review the request in Studio and choose **Run request** or **Decline**. Only approve plugin files you trust, since inspection and some conversions run plugin code.
+### Connect the integrated chat {#chat}
+
+```steps
+{
+  "items": [
+    {
+      "title": "Try the local demo",
+      "body": "Open **Chat** and expand **Providers**. Select **Demo / Markdown (no AI)**, then choose **Connect / New chat**.",
+      "result": "You can send a message and try the chat controls locally."
+    },
+    {
+      "title": "Choose an AI provider",
+      "body": "Choose **Detect providers** or select a provider manually. Use a signed-in native CLI, a configured API key environment variable, or the endpoint of a running local model service. Choose a model if Studio offers a list and connect again.",
+      "result": "A reply streams into the chat. **Stop** cancels the current reply.",
+      "troubleshooting": "Check the provider's sign-in, endpoint or API key environment variable, then reconnect."
+    },
+    {
+      "title": "Use Studio tools",
+      "body": "With a tool-capable provider, keep **Give this chat access to Studio tools** selected when connecting. Ask for an inspection or conversion and include the relevant paths. Review the request and choose **Run request** or **Decline**.",
+      "result": "The assistant receives a job ID to track the request. Only approve plugin files you trust."
+    }
+  ]
+}
+```
+
+Turn on **Save chat history locally** before connecting to save each turn. To resume, select the same provider, enter the saved **History ID**, and choose **Restore saved chat**.
+
+### Connect an external MCP client {#mcp}
 
 For an external assistant on the same machine, expand **External assistants (MCP)**, choose a profile and start the server. **Copy MCP connection** provides the loopback address. For a token profile, it also includes the Bearer header.
 
@@ -56,9 +106,9 @@ For an external assistant on the same machine, expand **External assistants (MCP
 | **Token only** | Yes | No |
 | **Protected** | Yes | Yes |
 
-The server is off when Studio starts. Stop it before switching profiles. Studio saves the choice in `Studio.ini` under `mcp_access_profile`. Existing settings without a profile use Free. Only processes on the same computer can use the listener at `127.0.0.1`. Keep tokens private and copy the connection again after restarting the server.
+CyMCPHub can identify a running server from `/.well-known/cymcp`, even if the profile requires a token for tool calls.
 
-Turn on **Save chat history locally** before connecting to save each turn under a new history ID. To resume, select the same provider, enter that ID and choose **Restore saved chat**.
+The server is off when Studio starts. Stop it before switching profiles. Studio saves the choice in `Studio.ini` under `mcp_access_profile`. Existing settings without a profile use Free. Only processes on the same computer can use the listener at `127.0.0.1`. Keep tokens private and copy the connection again after restarting the server.
 
 | Tool | What the assistant can do |
 | --- | --- |
@@ -67,12 +117,10 @@ Turn on **Save chat history locally** before connecting to save each turn under 
 | `convert_plugin` | Request a compiled wrapper. Supply the source and target formats, an absolute input path and a new absolute output folder. Optional fields select a plugin ID, wrapper name, resource folder or Apple bundle ID. |
 | `get_job` | Check a request by ID and read its result, error or build log. |
 
-Inspection and conversion return a job ID immediately. A completed conversion writes the same wrapper, payload and notices as **Convert** in Studio. The provider and MCP connection stay in memory during the Studio session.
-
 ### Scope of the MCP tools {#assistant-scope}
 
-The integrated chat and the two profiles with confirmation show the input, destination and options. Choose **Run request** to approve them. The other profiles queue external jobs automatically. All profiles validate the tool arguments. **Decline** leaves the input and destination untouched. A running conversion uses the regular Studio build workflow. Conversion jobs have no cancel or resume operation, and the eight most recent assistant job results are kept in memory for the Studio session.
+Inspections and conversions return a job ID immediately. Use `get_job` to read the final status or the build log. A successful conversion produces the same result as **Convert**.
 
-File selection, opening the result in the system file browser and appearance settings are local interface actions. The tools take explicit paths and return the output folder so clients can use it directly. Studio accepts incoming MCP calls for its own audio functions. It does not import tool catalogues from other apps because inspection and conversion are self-contained.
+Studio validates arguments in every profile. The integrated chat and the profiles with confirmation show the request before running it. **Decline** leaves the input and destination untouched. Conversion jobs have no cancel or resume operation. The eight most recent assistant job results are available during the Studio session.
 
-The four Studio tools are sent as a complete catalogue so assistants can call them directly. MCP clients may cache their schemas for 30 seconds. Job status is fetched on every call. Studio keeps the full conversation history and does not set a model context window. Its bounded conversion logs and fixed tool catalogue need no resource store, filesystem search, change subscriptions or performance log.
+External clients call the published Studio tools. File picking, opening folders and changing appearance remain Studio interface actions. For CLI automation, see [Call Studio tools](doc:cli#tools).

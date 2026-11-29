@@ -2,10 +2,12 @@
 id: cli
 title: Command line
 description: Inspect modules, select plugin IDs, generate wrappers and resume builds.
-section: Manual
-parent: overview
+section: User guide
+parent: studio
 order: 20
-revision: 3
+revision: 4
+previous: studio#input
+next: distribution#files
 ---
 
 ## Inspect capabilities {#inspect}
@@ -26,6 +28,8 @@ cyclapbridge-cli convert --from jsfx --to vst3 --input "D:/Effects/Gain.jsfx" --
 ```
 
 The output must be a new directory. Without `--build`, the command only generates the project. `--resources` copies a root containing the input and imports/assets, preserving relative paths. The destination must be outside it. LV2 metadata generation loads the selected plugin during compilation.
+
+For a first terminal conversion, use the [small JSFX example](doc:quickstart#prepare) as the input. If generation or compilation fails, use the [conversion checks](doc:troubleshooting#conversion).
 
 ## Select a plugin {#selection}
 

@@ -356,7 +356,8 @@ void StudioTools::startServer() {
     if (server_) return;
     const auto access = cymcp::local_access_settings(profile_);
     auto token = access.require_token ? cymcp::random_token() : std::string{};
-    auto mcp = std::make_shared<cymcp::McpServer>(*registry_, "CyCLAPBridge Studio");
+    constexpr auto name = "CyCLAPBridge Studio";
+    auto mcp = std::make_shared<cymcp::McpServer>(*registry_, name);
     cymcp::JsonEndpoint handler = [mcp, registry = registry_](const Json& request,
                                                            const cymcp::CallContext& context) {
         const auto method = request.value("method", std::string{});
@@ -364,10 +365,20 @@ void StudioTools::startServer() {
             return cymcp::dispatch_app(*registry, request, context);
         return mcp->handle(request, context);
     };
+    cymcp::LocalMcpEndpoint mcpEndpoint;
+    mcpEndpoint.name = name;
+    mcpEndpoint.version = cymcp::version;
+    mcpEndpoint.requires_token = [required = access.require_token] { return required; };
+    mcpEndpoint.handler = [mcp = std::move(mcp)](const Json& request,
+                                                const cymcp::CallContext& context) {
+        return mcp->handle(request, context);
+    };
     auto server = access.require_token
-        ? std::make_unique<cymcp::LocalHttpServer>(token, std::move(handler))
+        ? std::make_unique<cymcp::LocalHttpServer>(
+              token, std::move(handler), 4, cymcp::provider_message_limit, std::move(mcpEndpoint))
         : std::make_unique<cymcp::LocalHttpServer>(
-              cymcp::LocalHttpServer::UnauthenticatedLoopback{}, std::move(handler));
+              cymcp::LocalHttpServer::UnauthenticatedLoopback{}, std::move(handler),
+              4, cymcp::provider_message_limit, std::move(mcpEndpoint));
     endpoint_ = "http://127.0.0.1:" + std::to_string(server->start()) + "/mcp";
     token_ = std::move(token);
     server_ = std::move(server);

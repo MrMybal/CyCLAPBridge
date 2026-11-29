@@ -1,11 +1,11 @@
 {
   "name": "CyCLAPBridge",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "defaultLocale": "en",
   "locales": [{ "code": "en", "label": "English" }, { "code": "fr", "label": "Français" }],
   "homePage": "overview",
   "content": "manual",
   "assets": "assets",
   "out": "../Documentation",
-  "modules": ["image"]
+  "modules": ["image", "graph"]
 }

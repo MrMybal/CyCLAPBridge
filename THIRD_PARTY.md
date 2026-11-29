@@ -57,7 +57,7 @@ templates/PayloadEntry.cpp is original CyCLAPBridge code: a linked CLAP entry
 delegates to a payload beside the wrapper. It does not patch clap-wrapper.
 The original plugin binary and its redistribution terms belong to its publisher.
 
-The separate HTML manual is generated with CyDoc 0.1.0 (MIT) from the retained
+The separate HTML manual is generated with CyDoc 0.2.0 (MIT) from the retained
 package in .CyDocBuild/vendor. Its package SHA-256 and source revision are recorded
 in .CyDocBuild/README.md; npm dependencies are pinned by its package-lock.json.
 The reader is distributed with the exact CyDoc notice in Documentation/DocData/licenses.
@@ -74,12 +74,19 @@ runtime or documentation generator is linked into the C++ library or Studio.
 | Dear ImGui 1.93.1 WIP, docking | https://github.com/ocornut/imgui | cf53467ab0db7a783f04b32dd9160e6aa5b720ef | MIT and embedded stb terms; one target supplied to CyUI |
 | JetBrains Mono Regular 2.304 | CyUI's retained font snapshot | Same CyUI revision | SIL OFL 1.1; font embedded by Core |
 
-Studio and the CLI link [CyMCPSDK 0.7.1](https://github.com/MrMybal/CyMCPSDK),
-revision `34d4bcae126bc83d1a2925b5047dac36e3d09d92` (MIT), for ChatUI, AI providers
-and the loopback MCP server. This pin was imported from the local SDK repository. The tested Windows build and package use that same revision. The package records it in Resources/CyMCPSDK-revision.txt. The application installs the SDK's MIT, nlohmann/json,
-cpp-httplib and PicoSHA2 notices. The CyUI document modules retain the MD4C,
-Lexilla, Scintilla and stb notices. On Linux/macOS the SDK uses the host libcurl
-and its TLS dependencies.
+Studio and the CLI link [CyMCPSDK 0.7.5](https://github.com/MrMybal/CyMCPSDK),
+revision `35d2d4fd85982d3d0ba278594e85fa37f325b4f2` (MIT), for ChatUI, AI providers,
+the loopback MCP server and its discovery announcement. This pin was imported from
+the local SDK repository. Studio packages record the build revision in
+`Resources/CyMCPSDK-revision.txt`. The application installs the SDK's MIT,
+nlohmann/json, cpp-httplib, PicoSHA2 and libcurl notices. The SDK uses libcurl
+with a TLS backend on Windows, Linux and macOS. The Windows validation build uses
+static libcurl 8.23.0 with Schannel. The CyUI document modules retain the MD4C,
+Lexilla, Scintilla and stb notices.
+
+The managed Windows setup uses CyInstaller 0.1.1 (MIT) built separately from
+revision `6026757a0f239acae66dffa23233177b0d38a8c7`. The setup payload includes the engine's license and upstream notices under
+`Resources/licenses/studio/CyInstaller`.
 
 These are separate Studio-only dependencies. The audio library exports no CyUI,
 GLFW or ImGui requirement. CyUI's own bundled ImGui is not built; no upstream

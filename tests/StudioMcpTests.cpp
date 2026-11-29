@@ -86,6 +86,41 @@ void runLiveClient(const fs::path& fixture, const fs::path& work,
     const auto endpoint = config.at("url").get<std::string>();
     const auto token = config.at("token").get<std::string>();
     require(!token.empty() == tokenRequired, "Studio used the wrong transport authentication");
+    const auto base = endpoint.substr(0, endpoint.size() - std::string_view("/mcp").size());
+    cymcp::HttpRequest announcement;
+    announcement.url = base + "/.well-known/cymcp";
+    const auto metadata = cymcp::HttpClient().perform(announcement);
+    const Json expected{{"protocol", "mcp"}, {"name", "CyCLAPBridge Studio"},
+                        {"version", cymcp::version}, {"path", "/mcp"},
+                        {"requiresToken", tokenRequired}};
+    require(metadata.status == 200 && cymcp::parse_json(metadata.body) == expected &&
+                metadata.headers.at("cache-control") == "no-store",
+            "The anonymous announcement exposed unexpected data or misreported the profile");
+
+    const auto discovery = cymcp::probe_local_mcp(endpoint, {}, 2s);
+    require(discovery.name == "CyCLAPBridge Studio" && discovery.version == cymcp::version &&
+                discovery.status == (tokenRequired ? cymcp::LocalMcpStatus::authentication_required
+                                                   : cymcp::LocalMcpStatus::active) &&
+                (!tokenRequired || discovery.advertised),
+            "SDK discovery did not identify Studio with the correct authentication status");
+
+    cymcp::HttpRequest sdk;
+    sdk.method = "POST";
+    sdk.url = base + "/v1";
+    sdk.headers["Content-Type"] = "application/json";
+    sdk.body = R"({"method":"describe"})";
+    const auto sdkAnonymous = cymcp::HttpClient().perform(sdk);
+    require(sdkAnonymous.status == (tokenRequired ? 401 : 200),
+            "MCP auth settings changed the SDK endpoint's existing access");
+    if (tokenRequired) sdk.headers["Authorization"] = "Bearer " + token;
+    const auto sdkDescription = cymcp::HttpClient().perform(sdk);
+    require(sdkDescription.status == 200 &&
+                cymcp::parse_json(sdkDescription.body).at("operations").size() == 4,
+            "SDK endpoint lost the operation catalogue");
+    sdk.body = R"({"method":"invoke","name":"list_formats"})";
+    const auto sdkFormats = cymcp::HttpClient().perform(sdk);
+    require(sdkFormats.status == 200, "SDK endpoint lost its operation handler");
+
     checkLegacyClient(endpoint, token);
     cymcp::HttpRequest anonymous;
     anonymous.method = "POST";
@@ -109,7 +144,8 @@ void runLiveClient(const fs::path& fixture, const fs::path& work,
         require(tool.at("inputSchema").is_object() && tool.at("outputSchema").is_object(),
                 "Missing input or output schema");
     const auto formats = call(client, "list_formats", Json::object());
-    require(!formats.at("inspection_formats").empty(), "Live format catalogue is empty");
+    require(!formats.at("inspection_formats").empty() && cymcp::parse_json(sdkFormats.body) == formats,
+            "Live MCP and SDK format catalogues differ");
     const auto page = client.list_tools_page();
     const auto hits = client.cache_stats().hits;
     require(client.list_tools_page() == page && client.cache_stats().hits > hits,

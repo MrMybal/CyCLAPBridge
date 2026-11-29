@@ -2,10 +2,11 @@
 id: formats
 title: Formats et limites
 description: Comprendre les directions d’entrée/sortie et les éditeurs natifs représentés.
-section: Manuel
-parent: overview
+section: Référence des formats
 order: 30
 sourceRevision: 3
+previous:
+next:
 ---
 
 ## Matrice de conversion {#matrix}

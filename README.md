@@ -2,15 +2,15 @@
   <tr>
     <td width="300" align="left" valign="top">
       <a href="https://mrmybal.github.io/CyCLAPBridge/#/en/overview">Online manual (0.2.0)</a><br>
-      <a href="Documentation/Documentation.html#/en/overview">Offline HTML</a><br>
+      <a href="Documentation/Documentation.html#/en/overview">Offline HTML (0.2.3)</a><br>
       <a href="https://github.com/MrMybal/CyCLAPBridge">Repository</a><br><br>
       <sub>README</sub><br><a href="README.md">English</a> · <a href="README.fr.md">Français</a>
     </td>
     <td width="400" align="center" valign="middle"><strong>CyCLAPBridge</strong><br><sub>C++20 · Studio · CLI</sub></td>
     <td width="300" align="right" valign="top">
       <p><sub>Application license</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.2.2</strong></a><br><strong>IN DEVELOPMENT</strong></p>
-      <a href="https://github.com/MrMybal/CyCLAPBridge/releases/download/v0.2.2/CyCLAPBridgeStudio-0.2.2-Windows-AMD64.zip">Download Windows x64</a><br><sub>Linux / macOS · prepared sources</sub>
+      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.2.3</strong></a><br><strong>IN DEVELOPMENT</strong></p>
+      <a href="https://github.com/MrMybal/CyCLAPBridge/releases/download/v0.2.3/CyCLAPBridgeStudio-0.2.3-win-x64-setup.exe">Windows x64 setup · 0.2.3</a><br><sub>Linux / macOS · prepared sources</sub>
     </td>
   </tr>
 </table>
@@ -19,7 +19,7 @@
 
 Standalone C++20 library, CLI and CyUI desktop application for hosting audio plugins and creating format wrappers. For plugin users building wrappers and DAW developers integrating hosting. The audio library has no dependency on CyAudioCore, CyDSP, CyDAW or CyUI. Studio links its own optional UI dependencies.
 
-> **IN DEVELOPMENT · 0.2.2** — Studio includes native chat and four local MCP access profiles through CyMCPSDK 0.7.1. The Windows ZIP includes Studio and the JSON CLI. Windows x64 is validated; native Linux/macOS builds remain to be validated. Apple plugin integration tests are deferred. Read the [version notes and limitations](VERSION.md).
+> **IN DEVELOPMENT · 0.2.3** — The current sources include CyMCPSDK 0.7.5 and a managed Windows setup through CyInstaller. The Windows setup includes Studio and the JSON CLI. Windows x64 is validated; native Linux/macOS builds remain to be validated. Apple plugin integration tests are deferred. Read the [version notes and limitations](VERSION.md).
 
 [![CyCLAPBridge Studio with its conversion form, language and theme selectors](assets/screenshots/studio-en.png)](assets/screenshots/studio-en.png)
 
@@ -37,6 +37,8 @@ Open **Chat** and select a provider under **Providers**, or connect the local Ma
 
 
 **Free** is the default MCP access profile. Start the server under **External assistants (MCP)** and use the address copied by **Copy MCP connection**. Free runs external requests without a token or confirmation. **Local controlled** adds approval, **Token only** requires a Bearer token and **Protected** requires both. Stop the server before changing profile.
+
+When built from the current sources, Studio publishes its identity at `/.well-known/cymcp` while the server runs. CyMCPHub can identify Studio even when the active profile requires a token for `/mcp`.
 
 Pass `--mcp-url` to target Studio from the CLI. Set `CYCLAPBRIDGE_MCP_TOKEN` for a token profile.
 
@@ -63,9 +65,11 @@ AAX is excluded. A JSFX script cannot load arbitrary native plugins without a RE
 
 ## Installation
 
+For a managed Windows installation from 0.2.3, run the [offline CyInstaller setup](https://github.com/MrMybal/CyCLAPBridge/releases/download/v0.2.3/CyCLAPBridgeStudio-0.2.3-win-x64-setup.exe). Open **Updates** in Studio to check and apply a release. Existing portable copies can stay where they are. Studio uses the same per-user settings and chat history. Keep plugin projects and results in your own folders. Build maintainers can generate the [signed release assets locally](docs/Platforms.md#cyinstaller-windows-setup).
+
 Download the [Windows x64 application ZIP](https://github.com/MrMybal/CyCLAPBridge/releases/download/v0.2.2/CyCLAPBridgeStudio-0.2.2-Windows-AMD64.zip) from the [0.2.2 pre-release](https://github.com/MrMybal/CyCLAPBridge/releases/tag/v0.2.2). Studio needs an OpenGL 3.0 desktop driver. Plugin conversion requires **CMake 3.27+**, **Visual Studio 2022 Desktop development with C++** and a Windows SDK; the application itself is already compiled. Linux/macOS binaries remain pending native validation; see [platform builds](docs/Platforms.md). Plugin folders are not modified automatically.
 
-The Studio application ZIP has `CyCLAPBridgeStudio.exe` directly at its root on Windows. Extract the complete ZIP and launch it; keep its `Resources` folder beside it. The application is already compiled. Format conversion still needs CMake and the native C++ toolchain described above. F1 opens the included manual. The separate developer installation provides `bin/cyclapbridge-cli.exe`, headers and the static library. Open `Documentation/Documentation.html` from the checkout, or `share/CyCLAPBridge/Documentation/Documentation.html` from a developer installation. Keep the whole manual directory. The ZIP includes the 0.2.2 HTML manual. The [online manual](https://mrmybal.github.io/CyCLAPBridge/#/en/overview) currently covers 0.2.0.
+The Studio application ZIP has `CyCLAPBridgeStudio.exe` directly at its root on Windows. Extract the complete ZIP and launch it; keep its `Resources` folder beside it. The application is already compiled. Format conversion still needs CMake and the native C++ toolchain described above. F1 opens the included manual. The separate developer installation provides `bin/cyclapbridge-cli.exe`, headers and the static library. Open `Documentation/Documentation.html` from the checkout, or `share/CyCLAPBridge/Documentation/Documentation.html` from a developer installation. Keep the whole manual directory. The checkout includes the latest 0.2.3 manual with CyDoc 0.2.0. Start with the [first wrapper tutorial](Documentation/Documentation.html#/en/quickstart/prepare) or [troubleshooting](Documentation/Documentation.html#/en/troubleshooting). Studio's F1 opens the relevant section for the conversion form or the assistant view. The [online manual](https://mrmybal.github.io/CyCLAPBridge/#/en/overview) currently covers 0.2.0.
 
 ## Sources and build
 
@@ -125,10 +129,10 @@ Original code uses [MIT](LICENSE). The pinned **VST3 SDK 3.8.0 build 66 is MIT**
 | [LV2](https://github.com/lv2/lv2), [Lilv](https://github.com/lv2/lilv), [Serd](https://github.com/drobilla/serd), [Sord](https://github.com/drobilla/sord), [Sratom](https://github.com/lv2/sratom), [Zix](https://github.com/drobilla/zix) | [ISC notices](third_party/licenses/) | Static discovery, metadata and LV2 hosting |
 | [ysfx](https://github.com/jpcima/ysfx), WDL/LICE and embedded components | [Apache-2.0, Zlib, MIT/ISC and component terms](third_party/licenses/ysfx.txt); parser GPL-2.0-or-later **with Bison-exception-2.2** | JSFX audio/Windows `@gfx`; parser exception permits a separate larger-work license |
 | fmt and PreSonus declarations in clap-wrapper | [MIT and public-domain notices](THIRD_PARTY.md) | Wrapper formatting/interfaces |
-| [CyMCPSDK 0.7.1](https://github.com/MrMybal/CyMCPSDK) | [MIT](https://github.com/MrMybal/CyMCPSDK/blob/34d4bcae126bc83d1a2925b5047dac36e3d09d92/LICENSE), pinned notices | Studio chat, local MCP and JSON CLI |
+| [CyMCPSDK 0.7.5](https://github.com/MrMybal/CyMCPSDK) | [MIT](https://github.com/MrMybal/CyMCPSDK/blob/35d2d4fd85982d3d0ba278594e85fa37f325b4f2/LICENSE), pinned notices | Studio chat, local MCP and JSON CLI |
 | [CyUI](https://github.com/MrMybal/CyUI), [Dear ImGui](https://github.com/ocornut/imgui), [GLFW](https://github.com/glfw/glfw) | MIT / zlib, [pinned terms](THIRD_PARTY.md) | Studio only; one ImGui target, Core/FilePicker and native window/OpenGL backends |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | SIL OFL 1.1, [retained notice](https://github.com/MrMybal/CyUI/blob/7019916ac1de987f86cef43b54a8f16fb0c6c9fc/third_party/jetbrains-mono/OFL.txt) | Font embedded by CyUI; Studio only |
-| [CyDoc](https://github.com/MrMybal/CyDoc) | [MIT](Documentation/DocData/licenses/CyDoc.txt) | Separate offline manual; no C++ runtime dependency |
+| [CyDoc 0.2.0](https://github.com/MrMybal/CyDoc/tree/9837f815cdaa67e3206f68e15d04f4700f040dbf) | [MIT](Documentation/DocData/licenses/CyDoc.txt) | Separate offline manual; no C++ runtime dependency |
 | [marked](https://github.com/markedjs/marked), [PrismJS](https://github.com/PrismJS/prism), [esbuild](https://github.com/evanw/esbuild) | [MIT notices](Documentation/DocData/licenses/) | Documentation generation only |
 
 ## References

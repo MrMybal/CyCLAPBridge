@@ -2,7 +2,13 @@
 
 [README](README.fr.md) · [English](VERSION.md)
 
-**Bibliothèque, Studio et CLI : 0.2.2 · EN DÉVELOPPEMENT**
+**Bibliothèque, Studio et CLI : 0.2.3 · EN DÉVELOPPEMENT**
+
+## Changements en 0.2.3
+
+- Setup Windows x64 et mises à jour gérées par CyInstaller 0.1.1. En mode silencieux, le setup restaure les installations incomplètes et répare la version déjà installée. Studio confirme le démarrage après une mise à jour et propose une récupération après plusieurs démarrages non confirmés.
+- CyMCPSDK 0.7.5 publie l’identité de Studio pour CyMCPHub, y compris lorsque le profil MCP est Protégé.
+- Le manuel hors ligne utilise CyDoc 0.2.0. Il propose un tutoriel de conversion, un dépannage par symptôme et un graphe du cycle d’hébergement.
 
 ## Changements dans la 0.2.2
 

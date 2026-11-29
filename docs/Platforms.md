@@ -28,7 +28,10 @@ bundled ImGui copy is not compiled. No changes to CyUI are needed.
 ## Windows
 
 Install Visual Studio 2022 Desktop development with C++, a Windows SDK and CMake
-3.27+. Put CMake on PATH for Studio/CLI conversion builds, or select its executable
+3.27+. Studio and the CLI also need libcurl development files built for MSVC x64
+with TLS. For the static-runtime preset, use a matching static libcurl built with
+the static MSVC runtime. Supply `-DCURL_ROOT=<installation>` if CMake does not
+find it. Put CMake on PATH for Studio/CLI conversion builds, or select its executable
 in Studio's Advanced options. A working OpenGL 3.0 driver and the matching Visual
 C++ toolchain are required for plugin conversions. The application package itself
 links the MSVC runtime, GLFW and CyUI statically. Its executable starts without
@@ -43,6 +46,21 @@ cpack --preset windows-x64
 
 Run `CyCLAPBridgeStudio.exe` directly at the root of the installed/extracted
 application. Keep `Resources` beside it. The ZIP contains Studio, the CLI when built, their resources and a short startup guide. The developer SDK supplies the headers and static library.
+
+## CyInstaller Windows setup
+
+Build the Windows x64 preset with a static MSVC runtime. Build CyInstaller 0.1.1 or newer and keep the matching CLI and UI together. Pass `-CyInstaller` when using an engine outside the sibling build output. The release script reads the application's SemVer from the CMake build. A rehearsal using `CYCLAPBRIDGE_TEST_VERSION` is for local testing only.
+
+```powershell
+./Build-Installer.ps1
+./Build-Installer.ps1 -Previous dist/cyinstaller/v0.2.3/update.json
+```
+
+The second command is for a later application version. Keep the previous `update.json` and its `.sig` together, and add the new version to `CHANGELOG.md`. Override `-CMake`, `-BuildDirectory` or `-CyInstallerRoot` as needed. The default signing key is `%LOCALAPPDATA%/CyInstaller/PublisherKeys/CyCLAPBridge/publisher.key`. Its public counterpart must match `signing.publisher_key`. Keep the private key outside Git and back it up securely.
+
+The script writes the offline and online setups, payload, engine, signed update metadata and SHA-256 sums under `dist/cyinstaller/v<version>`. To refresh the installer for an already packaged version, reuse its validated application ZIP, rebuild both setups and the engine ZIP, then regenerate and re-sign `update.json` and refresh the checksums. Preserve the existing app ID and Ed25519 key. The setup executables are generated without Authenticode. Online updates and the web setup require the complete release in `MrMybal/CyCLAPBridge`, accessible without GitHub credentials. The default channel includes prereleases. Generating the files locally does not publish them.
+
+Run the offline setup to adopt managed updates from a portable copy. Choose a new, empty installation directory. The per-user `Studio.ini`, `ChatHistory` and `CLIBackend` remain under `%LOCALAPPDATA%/CyCLAPBridge`. Keep converted plugins and projects outside the installation directory. If the engine or receipt is missing, use the offline setup from the same trusted source to repair. To keep settings and history at uninstall, preserve the configuration and data categories.
 
 ## Linux
 

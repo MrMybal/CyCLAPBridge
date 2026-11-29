@@ -2,10 +2,12 @@
 id: distribution
 title: Distribuer un wrapper ou la bibliothèque
 description: Garder ensemble payloads, ressources nécessaires et notices des composants.
-section: Manuel
+section: Guide utilisateur
 parent: overview
 order: 60
-sourceRevision: 1
+sourceRevision: 2
+previous: studio#build
+next: troubleshooting#loading
 ---
 
 ## Conserver le résultat complet {#files}
@@ -13,6 +15,8 @@ sourceRevision: 1
 Garder le wrapper avec son `CyCLAPBridge-payload`, ses ressources et ses `CyCLAPBridge-licenses`. Certains formats placent ces fichiers dans le bundle. Déplacer uniquement la DLL ou le plugin extérieur peut empêcher le chargement. Les banques externes, runtimes et permissions des éditeurs restent applicables. CyCLAPBridge n’installe pas automatiquement les plugins.
 
 La bibliothèque statique installée comprend les notices dans `share/CyCLAPBridge/licenses`, même avec le backend source désactivé. Distribuer ces notices avec les binaires qui intègrent la bibliothèque. Conserver l’export `Documentation` complet lors de la distribution du manuel.
+
+Si le DAW trouve le résultat sans pouvoir le charger, consulter son journal de recherche et suivre [les vérifications de chargement](doc:troubleshooting#loading).
 
 ## Licences {#licenses}
 
